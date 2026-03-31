@@ -1,26 +1,40 @@
 'use client';
 
-import { FaGoogle, FaGithub, FaFacebook, FaCheck } from 'react-icons/fa';
+import { FaGoogle, FaGithub, FaFacebook } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
 const SocialAuth = () => {
   const handleSocialLogin = (provider: string) => {
-    toast.info(`${provider} Login Berhasil!`, {
-      icon: <FaCheck className="text-green-400" />,
-    });
+    toast.info(`${provider} Login Berhasil!`);
   };
 
   return (
     <div className="flex justify-center gap-4">
-      <button onClick={() => handleSocialLogin('Google')} className="p-3 bg-gray-100 rounded-full">
-        <FaGoogle />
+
+      {/* GOOGLE */}
+      <button
+        onClick={() => handleSocialLogin('Google')}
+        className="p-3 rounded-full bg-red-100 hover:bg-red-200 transition"
+      >
+        <FaGoogle className="text-red-600 text-lg" />
       </button>
-      <button onClick={() => handleSocialLogin('GitHub')} className="p-3 bg-gray-100 rounded-full">
-        <FaGithub />
+
+      {/* GITHUB */}
+      <button
+        onClick={() => handleSocialLogin('GitHub')}
+        className="p-3 rounded-full bg-gray-200 hover:bg-gray-300 transition"
+      >
+        <FaGithub className="text-black text-lg" />
       </button>
-      <button onClick={() => handleSocialLogin('Facebook')} className="p-3 bg-gray-100 rounded-full">
-        <FaFacebook />
+
+      {/* FACEBOOK */}
+      <button
+        onClick={() => handleSocialLogin('Facebook')}
+        className="p-3 rounded-full bg-blue-100 hover:bg-blue-200 transition"
+      >
+        <FaFacebook className="text-blue-600 text-lg" />
       </button>
+
     </div>
   );
 };

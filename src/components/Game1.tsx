@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 
 export default function Game1() {
   const holes = Array.from({ length: 9 });
@@ -13,6 +12,7 @@ export default function Game1() {
   const [gameActive, setGameActive] = useState<boolean>(false);
   const [highScore, setHighScore] = useState<number>(0);
 
+  // ambil highscore dari localStorage
   useEffect(() => {
     const savedHighScore = localStorage.getItem("whack_highscore");
     if (savedHighScore) {
@@ -20,6 +20,7 @@ export default function Game1() {
     }
   }, []);
 
+  // random mole
   useEffect(() => {
     if (!gameActive) return;
 
@@ -31,7 +32,7 @@ export default function Game1() {
     return () => clearInterval(moleTimer);
   }, [gameActive]);
 
-// 1. useEffect ini HANYA bertugas mengurangi angka waktu
+  // countdown timer
   useEffect(() => {
     if (!gameActive) return;
 
@@ -39,7 +40,7 @@ export default function Game1() {
       setTime((prev) => {
         if (prev <= 1) {
           clearInterval(countdown);
-          return 0; 
+          return 0;
         }
         return prev - 1;
       });
@@ -48,7 +49,7 @@ export default function Game1() {
     return () => clearInterval(countdown);
   }, [gameActive]);
 
-  // 2. useEffect ini bertugas mengecek jika waktu sudah 0 dan memunculkan notifikasi
+  // waktu habis
   useEffect(() => {
     if (time === 0 && gameActive) {
       setGameActive(false);
@@ -60,12 +61,14 @@ export default function Game1() {
       if (score > highScore) {
         localStorage.setItem("whack_highscore", score.toString());
         setHighScore(score);
+
         toast.success("🎉 New High Score!", {
           autoClose: 1500,
         });
       }
     }
   }, [time, gameActive, score, highScore]);
+
   const hitMole = (index: number) => {
     if (index === moleIndex && gameActive) {
       setScore((prev) => prev + 1);
@@ -117,15 +120,6 @@ export default function Game1() {
           </div>
         ))}
       </div>
-
-      <ToastContainer
-        position="top-center"
-        autoClose={1500}
-        closeOnClick
-        pauseOnHover
-        draggable
-        closeButton
-      />
     </div>
   );
 }
