@@ -8,19 +8,10 @@ interface AuthFormWrapperProps {
 
 const AuthFormWrapper = ({ title, children }: AuthFormWrapperProps) => {
   return (
-    <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 transition-all">
-
-      {/* TITLE */}
-      <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">
+    <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+      <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">
         {title}
       </h2>
-
-      {/* SUBTITLE (optional style seperti soal) */}
-      <p className="text-center text-gray-500 text-sm mb-6">
-        Silakan login untuk melanjutkan
-      </p>
-
-      {/* CONTENT */}
       {children}
     </div>
   );

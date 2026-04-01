@@ -20,25 +20,17 @@ interface ErrorObject {
   captcha?: string;
 }
 
-const NPM = "241712926";
-const EMAIL = `${NPM}@gmail.com`;
-
-const generateCaptcha = () => Math.random().toString(36).substring(2, 8);
+const DEFAULT_CAPTCHA = 'AbCdEf';
 
 const LoginPage = () => {
   const router = useRouter();
-
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: '',
     captchaInput: '',
     rememberMe: false
   });
-
   const [errors, setErrors] = useState<ErrorObject>({});
-  const [attempts, setAttempts] = useState(3);
-  const [showPassword, setShowPassword] = useState(false);
-  const [captcha, setCaptcha] = useState(generateCaptcha());
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -56,160 +48,94 @@ const LoginPage = () => {
 
     const newErrors: ErrorObject = {};
 
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email tidak boleh kosong';
-    } else if (formData.email !== EMAIL) {
-      newErrors.email = 'Email harus sesuai NPM';
-    }
-
-    if (!formData.password.trim()) {
-      newErrors.password = 'Password tidak boleh kosong';
-    } else if (formData.password !== NPM) {
-      newErrors.password = 'Password harus sesuai NPM';
-    }
+    if (!formData.email.trim()) newErrors.email = 'Email tidak boleh kosong';
+    if (!formData.password.trim()) newErrors.password = 'Password tidak boleh kosong';
 
     if (!formData.captchaInput.trim()) {
       newErrors.captcha = 'Captcha belum diisi';
-    } else if (formData.captchaInput !== captcha) {
+    } else if (formData.captchaInput !== DEFAULT_CAPTCHA) {
       newErrors.captcha = 'Captcha salah';
     }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-
-      setAttempts(prev => {
-        const newAttempt = Math.max(prev - 1, 0);
-
-        toast.error(`Login Gagal! Sisa kesempatan: ${newAttempt}`, {
-          position: "top-right"
-        });
-
-        if (newAttempt === 0) {
-          toast.error("Kesempatan login habis!");
-        }
-
-        return newAttempt;
-      });
-
+      toast.error('Login Gagal!', { theme: 'dark' });
       return;
     }
 
-    localStorage.setItem("isLogin", "true");
-
-    toast.success("Login Berhasil!");
+    toast.success('Login Berhasil!', { theme: 'dark' });
     router.push('/home');
   };
 
   return (
     <AuthFormWrapper title="Login">
-
-      {/* ATTEMPT */}
-      <p className="text-center text-sm mb-4">
-        Sisa kesempatan: {attempts}
-      </p>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5 w-full">
 
         {/* EMAIL */}
-        <div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">Email</label>
           <input
             name="email"
             value={formData.email}
             onChange={handleChange}
+            className={`w-full px-4 py-2.5 rounded-lg border ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="Masukan email"
-            className="input-field"
           />
-          {errors.email && <p className="error-message">{errors.email}</p>}
+          {errors.email && <p className="text-red-600 text-sm">{errors.email}</p>}
         </div>
 
         {/* PASSWORD */}
-        <div className="relative">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">Password</label>
           <input
-            type={showPassword ? "text" : "password"}
+            type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
+            className={`w-full px-4 py-2.5 rounded-lg border ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="Masukan password"
-            className="input-field"
           />
-          <span
-            onClick={() => setShowPassword(prev => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"
-          >
-            👁
-          </span>
-          {errors.password && <p className="error-message">{errors.password}</p>}
-        </div>
+          {errors.password && <p className="text-red-600 text-sm">{errors.password}</p>}
 
-        {/* REMEMBER */}
-        <div className="flex justify-between text-sm">
-          <label className="flex items-center gap-1">
-            <input type="checkbox" name="rememberMe" onChange={handleChange} />
-            Ingat Saya
-          </label>
-          <Link href="#" className="text-blue-600">Forgot Password?</Link>
+          <div className="flex items-center justify-between mt-2">
+            <label className="flex items-center text-sm text-gray-700">
+              <input
+                type="checkbox"
+                name="rememberMe"
+                checked={formData.rememberMe}
+                onChange={handleChange}
+                className="mr-2"
+              />
+              Ingat Saya
+            </label>
+
+            <Link href="/auth/forgot-password" className="text-blue-600 text-sm">
+              Forgot Password?
+            </Link>
+          </div>
         </div>
 
         {/* CAPTCHA */}
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="bg-gray-100 px-3 py-1 rounded-md font-semibold">
-              {captcha}
-            </span>
-            <button
-              type="button"
-              onClick={() => setCaptcha(generateCaptcha())}
-              className="text-blue-600"
-            >
-              🔄
-            </button>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <span>Captcha:</span>
+            <span className="font-bold bg-gray-100 px-2 py-1">{DEFAULT_CAPTCHA}</span>
           </div>
 
           <input
             name="captchaInput"
             value={formData.captchaInput}
             onChange={handleChange}
+            className={`w-full px-4 py-2.5 rounded-lg border ${errors.captcha ? 'border-red-500' : 'border-gray-300'}`}
             placeholder="Masukan captcha"
-            className="input-field"
           />
-          {errors.captcha && <p className="error-message">{errors.captcha}</p>}
+
+          {errors.captcha && <p className="text-red-600 text-sm">{errors.captcha}</p>}
         </div>
 
-        {/* LOGIN BUTTON */}
-        <button
-          disabled={attempts === 0}
-          className={`w-full py-2.5 rounded-lg text-white font-medium ${
-            attempts === 0
-              ? 'bg-gray-400'
-              : 'bg-blue-600 hover:bg-blue-700'
-          }`}
-        >
+        <button className="w-full bg-blue-600 text-white py-2.5 rounded-lg">
           Sign In
         </button>
-
-        {/* RESET BUTTON */}
-        <button
-          type="button"
-          disabled={attempts !== 0}
-          onClick={() => {
-            setAttempts(3);
-            toast.success("Kesempatan direset!");
-          }}
-          className={`w-full mt-2 py-2.5 rounded-lg text-white font-medium ${
-            attempts === 0
-              ? 'bg-green-500 hover:bg-green-600'
-              : 'bg-gray-400'
-          }`}
-        >
-          Reset Kesempatan
-        </button>
-
-        {/* DIVIDER */}
-        <div className="flex items-center gap-2 my-3">
-          <div className="flex-1 h-px bg-gray-300"></div>
-          <span className="text-sm text-gray-500">Atau masuk dengan</span>
-          <div className="flex-1 h-px bg-gray-300"></div>
-        </div>
 
         <SocialAuth />
 
@@ -219,7 +145,6 @@ const LoginPage = () => {
             Daftar
           </Link>
         </p>
-
       </form>
     </AuthFormWrapper>
   );
